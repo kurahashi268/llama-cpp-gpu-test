@@ -1,0 +1,118 @@
+{
+    "version": 3,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 14,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "windows-base",
+            "hidden": true,
+            "generator": "Visual Studio 17 2022",
+            "binaryDir": "${sourceDir}/build",
+            "installDir": "${sourceDir}/build/install",
+            "architecture": "x64",
+            "toolset": "host=x64"
+        },
+        {
+            "name": "windows-cuda-release",
+            "displayName": "Windows x64 CUDA Release",
+            "inherits": "windows-base",
+            "cacheVariables": {
+                "GGML_CUDA": "ON"
+            },
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
+            }
+        },
+        {
+            "name": "windows-cuda-debug",
+            "displayName": "Windows x64 CUDA Debug",
+            "inherits": "windows-base",
+            "cacheVariables": {
+                "GGML_CUDA": "ON"
+            },
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
+            }
+        },
+        {
+            "name": "windows-release",
+            "displayName": "Windows x64 CPU Release",
+            "inherits": "windows-base",
+            "cacheVariables": {
+                "GGML_CUDA": "OFF"
+            },
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
+            }
+        },
+        {
+            "name": "windows-debug",
+            "displayName": "Windows x64 CPU Debug",
+            "inherits": "windows-base",
+            "cacheVariables": {
+                "GGML_CUDA": "OFF"
+            },
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
+            }
+        },
+        {
+            "name": "windows-base-vs18",
+            "hidden": true,
+            "displayName": "Windows Base (VS 2024)",
+            "generator": "Visual Studio 18 2024",
+            "binaryDir": "${sourceDir}/build",
+            "installDir": "${sourceDir}/build/install",
+            "architecture": "x64",
+            "toolset": "host=x64",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
+            }
+        },
+        {
+            "name": "windows-cuda-release-vs18",
+            "displayName": "Windows x64 CUDA Release (VS 2024)",
+            "inherits": "windows-base-vs18",
+            "cacheVariables": {
+                "GGML_CUDA": "ON"
+            },
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "windows-release",
+            "configurePreset": "windows-cuda-release",
+            "configuration": "Release"
+        },
+        {
+            "name": "windows-debug",
+            "configurePreset": "windows-cuda-debug",
+            "configuration": "Debug"
+        }
+    ],
+    "testPresets": [],
+    "vendor": {
+        "microsoft.com/VisualStudioSettings/CMake/1.0": {
+            "intelliSenseMode": "windows-msvc-x64"
+        }
+    }
+}
+
