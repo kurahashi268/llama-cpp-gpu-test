@@ -24,6 +24,7 @@
 #include <cstdlib>
 #include <climits>
 #include <locale>
+#include <thread>
 
 // Platform-specific includes
 #ifdef _WIN32
@@ -855,6 +856,38 @@ public:
         llama_context_params ctx_params = llama_context_default_params();
         ctx_params.n_ctx = Config::DEFAULT_CONTEXT_SIZE;
         ctx_params.n_batch = Config::DEFAULT_BATCH_SIZE;
+        
+        // Configure CPU threading for optimal performance
+        // Get number of available CPU cores
+        unsigned int num_cores = std::thread::hardware_concurrency();
+        if (num_cores == 0) {
+            num_cores = 4;  // Fallback if hardware_concurrency() returns 0
+        }
+        
+        // Allow override via environment variables
+        int n_threads = get_env_int("LLAMA_N_THREADS", -1);
+        int n_threads_batch = get_env_int("LLAMA_N_THREADS_BATCH", -1);
+        
+        // Set thread counts: use all cores by default, or env var if set
+        if (n_threads <= 0) {
+            // Use all available cores for generation (single token processing)
+            ctx_params.n_threads = num_cores;
+        } else {
+            ctx_params.n_threads = n_threads;
+        }
+        
+        if (n_threads_batch <= 0) {
+            // Use all available cores for batch processing (prompt processing)
+            ctx_params.n_threads_batch = num_cores;
+        } else {
+            ctx_params.n_threads_batch = n_threads_batch;
+        }
+        
+        std::cout << "CPU Threading Configuration:" << std::endl;
+        std::cout << "  Available CPU cores: " << num_cores << std::endl;
+        std::cout << "  Generation threads (n_threads): " << ctx_params.n_threads << std::endl;
+        std::cout << "  Batch processing threads (n_threads_batch): " << ctx_params.n_threads_batch << std::endl;
+        std::cout << "  (Set LLAMA_N_THREADS and LLAMA_N_THREADS_BATCH env vars to override)" << std::endl;
 
         ctx = llama_init_from_model(model, ctx_params);
         if (!ctx) {

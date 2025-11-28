@@ -111,6 +111,12 @@ set LLAMA_GPU_LAYERS=999
 
 # Set chunk size for streaming output
 set LLAMA_CHUNK_TOKENS=8
+
+# Configure CPU threading for optimal performance
+# By default, uses all available CPU cores for maximum speed
+# Set to specific values to limit CPU usage or for fine-tuning
+set LLAMA_N_THREADS=8          # Number of threads for token generation (default: all cores)
+set LLAMA_N_THREADS_BATCH=8    # Number of threads for batch/prompt processing (default: all cores)
 ```
 
 ## Troubleshooting
